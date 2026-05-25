@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeDry — ซักอบรีด สะอาด สดใส</title>
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --y:   #FFE400;   /* electric yellow */
+      --b:   #0033EE;   /* cobalt blue     */
+      --r:   #FF3355;   /* coral red       */
+      --m:   #00D4AA;   /* mint            */
+      --k:   #111111;   /* near black      */
+      --w:   #FFFFFF;
+      --cr:  #F7F3EA;   /* cream bg        */
+      --fs-display: clamp(5rem, 14vw, 13rem);
+      --fs-h1:      clamp(2.8rem, 7vw, 6.5rem);
+      --fs-h2:      clamp(1.8rem, 4vw, 3.2rem);
+      --fs-h3:      clamp(1.2rem, 2.5vw, 1.8rem);
+      --fs-body:    1.05rem;
+      --fs-sm:      0.875rem;
+      --radius:     1.2rem;
+      --gap:        2rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+      background: var(--cr);
+      color: var(--k);
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── UTILITY ── */
+    .sr-only { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left  { transform: translateX(-40px); }
+    .reveal-right { transform: translateX(40px); }
+    .reveal-left.visible,
+    .reveal-right.visible { transform: translateX(0); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      height: 70px;
+      background: var(--y);
+      border-bottom: 3px solid var(--k);
+      mix-blend-mode: normal;
+    }
+
+    .nav-logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-logo .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--b);
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--b); }
+
+    .nav-cta {
+      background: var(--b);
+      color: var(--w);
+      padding: 0.55rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 2px solid var(--k);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .nav-cta:hover { background: var(--r); transform: translateY(-1px); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: var(--y);
+      border-bottom: 4px solid var(--k);
+      padding: 70px clamp(1.5rem, 6vw, 5rem) 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      gap: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Geometric decorations */
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      right: 48%;
+      width: 200px; height: 200px;
+      border: 20px solid var(--b);
+      border-radius: 50%;
+      opacity: 0.15;
+      animation: spin-slow 20s linear infinite;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: 15%;
+      left: 5%;
+      width: 80px; height: 80px;
+      background: var(--r);
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .hero-text {
+      grid-column: 1;
+      grid-row: 1;
+      padding-top: 4rem;
+      padding-bottom: 3rem;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--k);
+      color: var(--y);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-display {
+      font-size: var(--fs-display);
+      font-weight: 900;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      margin-bottom: 0;
+    }
+
+    .hero-display .line-1 { display: block; }
+    .hero-display .line-2 {
+      display: block;
+      color: var(--b);
+      -webkit-text-stroke: 3px var(--k);
+    }
+
+    .hero-sub {
+      margin-top: 2rem;
+      font-size: var(--fs-h3);
+      font-weight: 700;
+      line-height: 1.4;
+      max-width: 24ch;
+    }
+    .hero-sub em { font-style: normal; color: var(--r); }
+
+    .hero-actions {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--k);
+      color: var(--y);
+      padding: 1rem 2.5rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 3px solid var(--k);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover {
+      background: var(--y);
+      color: var(--k);
+      transform: translateY(-3px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--k);
+      padding: 1rem 2.5rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      border: 3px solid var(--k);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover { background: rgba(0,0,0,0.08); transform: translateY(-3px); }
+
+    /* Hero image side */
+    .hero-visual {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-top: 5rem;
+      padding-bottom: 0;
+    }
+
+    .hero-img-frame {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .hero-img-frame::before {
+      content: '';
+      position: absolute;
+      inset: -16px -16px 0 16px;
+      background: var(--b);
+      border-radius: var(--radius) var(--radius) 0 0;
+      z-index: 0;
+    }
+
+    .hero-img-frame img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      border-radius: var(--radius) var(--radius) 0 0;
+      object-fit: cover;
+      height: 500px;
+    }
+
+    /* Floating badge */
+    .hero-badge {
+      position: absolute;
+      bottom: 60px;
+      left: -30px;
+      z-index: 3;
+      background: var(--r);
+      color: var(--w);
+      border: 3px solid var(--k);
+      border-radius: var(--radius);
+      padding: 1rem 1.4rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 6px 6px 0 var(--k);
+    }
+    .hero-badge .big { display: block; font-size: 1.8rem; font-weight: 900; }
+
+    /* Floating star badge */
+    .hero-star {
+      position: absolute;
+      top: 120px;
+      right: -20px;
+      z-index: 3;
+      background: var(--m);
+      border: 3px solid var(--k);
+      border-radius: 50%;
+      width: 80px; height: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.75rem;
+      text-align: center;
+      box-shadow: 4px 4px 0 var(--k);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Hero shapes floating */
+    .shape-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 6px dashed var(--k);
+      animation: spin-slow 15s linear infinite reverse;
+    }
+    .shape-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--r);
+      animation: float 5s ease-in-out infinite;
+    }
+    .shape-sq {
+      position: absolute;
+      background: var(--b);
+      animation: spin-slow 12s linear infinite;
+    }
+
+    .sh-1 { width: 40px; height: 40px; top: 10%; left: 55%; }
+    .sh-2 { width: 16px; height: 16px; background: var(--k); top: 30%; left: 70%; animation-delay: -1s; }
+    .sh-3 { width: 28px; height: 28px; background: var(--y); border: 3px solid var(--k); top: 60%; left: 48%; animation-delay: -2s; }
+    .sh-4 { width: 22px; height: 22px; top: 75%; left: 80%; animation-delay: -3s; }
+
+    /* Hero ticker bottom */
+    .hero-ticker-row {
+      grid-column: 1 / 3;
+      grid-row: 2;
+      background: var(--k);
+      color: var(--y);
+      height: 54px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-top: 3px solid var(--k);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+      .hero-text { grid-column: 1; grid-row: 1; padding-top: 6rem; }
+      .hero-visual { grid-column: 1; grid-row: 2; padding-top: 2rem; }
+      .hero-ticker-row { grid-column: 1; grid-row: 3; }
+      .hero-img-frame { max-width: 100%; }
+    }
+
+    /* ── TICKER ── */
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      white-space: nowrap;
+      animation: ticker 18s linear infinite;
+    }
+    .ticker-track span {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0 2rem;
+    }
+    .ticker-track .sep {
+      color: var(--r);
+      font-size: 1.4rem;
+      padding: 0;
+    }
+
+    /* ── TRUST STRIP ── */
+    .trust-strip {
+      background: var(--b);
+      color: var(--w);
+      padding: 2.5rem clamp(1.5rem, 6vw, 5rem);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      border-bottom: 4px solid var(--k);
+    }
+
+    .trust-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1rem;
+      border-right: 2px solid rgba(255,255,255,0.2);
+    }
+    .trust-item:last-child { border-right: none; }
+
+    .trust-num {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--y);
+      counter-reset: n;
+    }
+    .trust-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.8;
+      margin-top: 0.4rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 600px) {
+      .trust-strip { grid-template-columns: 1fr 1fr; }
+      .trust-item { border-right: none; border-bottom: 2px solid rgba(255,255,255,0.15); }
+      .trust-item:nth-child(odd) { border-right: 2px solid rgba(255,255,255,0.15); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 6vw, 5rem); }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 30px; height: 3px;
+      background: currentColor;
+    }
+
+    /* ── SERVICES ── */
+    .services {
+      background: var(--cr);
+      border-bottom: 4px solid var(--k);
+    }
+
+    .services-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .services-header h2 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .services-header h2 span { color: var(--b); }
+    .services-header p { max-width: 28ch; font-size: 1rem; line-height: 1.6; color: #555; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .service-card {
+      border: 3px solid var(--k);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: var(--w);
+    }
+    .service-card:hover {
+      transform: translateY(-6px) rotate(-0.5deg);
+      box-shadow: 8px 8px 0 var(--k);
+    }
+
+    .service-card-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+    }
+
+    .service-card-body {
+      padding: 1.5rem;
+    }
+
+    .service-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      border: 2px solid var(--k);
+    }
+
+    .service-card-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .service-card-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #555;
+      margin-bottom: 1.2rem;
+    }
+    .service-price {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .service-price strong { font-size: 1.4rem; color: var(--b); }
+
+    .card-1 .service-icon { background: var(--y); }
+    .card-2 .service-icon { background: var(--b); color: var(--w); }
+    .card-3 .service-icon { background: var(--r); color: var(--w); }
+
+    @media (max-width: 900px) {
+      .services-grid { grid-template-columns: 1fr; }
+      .service-card-img { height: 200px; }
+    }
+
+    /* ── PROCESS ── */
+    .process {
+      background: var(--k);
+      color: var(--w);
+      border-bottom: 4px solid var(--k);
+      overflow: hidden;
+    }
+
+    .process-header {
+      margin-bottom: 3.5rem;
+    }
+    .process-header .section-label { color: var(--y); }
+    .process-header h2 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    .process-header h2 em { font-style: normal; color: var(--y); }
+
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .step {
+      padding: 2.5rem 2rem;
+      border-right: 2px solid rgba(255,255,255,0.15);
+      transition: background 0.3s;
+    }
+    .step:last-child { border-right: none; }
+    .step:hover { background: rgba(255,228,0,0.07); }
+
+    .step-num {
+      font-size: 4rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--y);
+      opacity: 0.3;
+      letter-spacing: -0.05em;
+      margin-bottom: 1rem;
+    }
+    .step-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .step-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+    .step-desc {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      opacity: 0.65;
+    }
+
+    /* Arrow connector */
+    .step-connector {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      .step:nth-child(2) { border-right: none; }
+      .step:nth-child(3) { border-top: 2px solid rgba(255,255,255,0.15); }
+      .step:nth-child(4) { border-top: 2px solid rgba(255,255,255,0.15); border-right: none; }
+    }
+    @media (max-width: 500px) {
+      .process-steps { grid-template-columns: 1fr; }
+      .step { border-right: none !important; border-top: 2px solid rgba(255,255,255,0.1); }
+      .step:first-child { border-top: none; }
+    }
+
+    /* ── FEATURES SPLIT ── */
+    .features {
+      background: var(--cr);
+      border-bottom: 4px solid var(--k);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0;
+    }
+
+    .features-img-side {
+      position: relative;
+      overflow: hidden;
+      min-height: 560px;
+      border-right: 4px solid var(--k);
+    }
+    .features-img-side img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .features-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.6));
+      display: flex;
+      align-items: flex-end;
+      padding: 2.5rem;
+    }
+    .features-img-tag {
+      background: var(--y);
+      color: var(--k);
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      border: 2px solid var(--k);
+    }
+
+    .features-content {
+      padding: clamp(3rem, 6vw, 5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .features-content h2 {
+      font-size: var(--fs-h2);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 2rem;
+    }
+    .features-content h2 span { color: var(--r); }
+
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--w);
+      border: 2px solid var(--k);
+      border-radius: var(--radius);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-item:hover { transform: translateX(6px); box-shadow: -4px 4px 0 var(--b); }
+    .feature-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      width: 44px; height: 44px;
+      background: var(--y);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--k);
+    }
+    .feature-text strong { display: block; font-weight: 800; font-size: 1rem; }
+    .feature-text span { font-size: 0.85rem; color: #666; line-height: 1.5; }
+
+    @media (max-width: 900px) {
+      .features {
+        grid-template-columns: 1fr;
+      }
+      .features-img-side { min-height: 300px; border-right: none; border-bottom: 4px solid var(--k); }
+    }
+
+    /* ── PRICING ── */
+    .pricing {
+      background: var(--y);
+      border-bottom: 4px solid var(--k);
+    }
+    .pricing h2 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin-bottom: 3rem;
+    }
+    .pricing h2 span { color: var(--b); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .price-card {
+      background: var(--w);
+      border: 3px solid var(--k);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .price-card:hover { transform: translateY(-6px); box-shadow: 6px 6px 0 var(--k); }
+
+    .price-card.featured {
+      background: var(--k);
+      color: var(--w);
+    }
+    .price-card.featured .price-amount { color: var(--y); }
+    .price-card.featured .price-feature { border-color: rgba(255,255,255,0.2); }
+    .price-card.featured .price-feature span { color: rgba(255,255,255,0.7); }
+
+    .price-badge {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--r);
+      color: var(--w);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 1rem;
+      border-radius: 999px;
+      border: 2px solid var(--k);
+      white-space: nowrap;
+    }
+
+    .price-tier {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      opacity: 0.6;
+    }
+    .price-amount {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--b);
+    }
+    .price-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.6;
+      margin-top: 0.3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .price-divider {
+      border: none;
+      border-top: 2px solid rgba(0,0,0,0.1);
+      margin: 1.5rem 0;
+    }
+    .price-card.featured .price-divider { border-color: rgba(255,255,255,0.15); }
+
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+    .price-feature {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.9rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .price-feature:last-child { border-bottom: none; padding-bottom: 0; }
+    .price-feature .chk {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--m);
+      border: 2px solid var(--k);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .price-feature span { color: #555; }
+
+    .price-btn {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      padding: 0.9rem;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 2px solid var(--k);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .price-btn-light { background: var(--y); color: var(--k); }
+    .price-btn-light:hover { background: var(--b); color: var(--w); transform: translateY(-2px); }
+    .price-btn-dark { background: var(--y); color: var(--k); }
+    .price-btn-dark:hover { background: var(--w); transform: translateY(-2px); }
+
+    @media (max-width: 900px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials {
+      background: var(--cr);
+      border-bottom: 4px solid var(--k);
+    }
+
+    .testi-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    .testi-header h2 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+    }
+    .testi-header h2 em { font-style: normal; color: var(--m); -webkit-text-stroke: 1.5px var(--k); }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .testi-card {
+      background: var(--w);
+      border: 3px solid var(--k);
+      border-radius: var(--radius);
+      padding: 2rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .testi-card:hover {
+      transform: rotate(-1deg) translateY(-4px);
+      box-shadow: 8px 8px 0 var(--k);
+    }
+    .testi-card:nth-child(2) { transform: rotate(0.5deg); }
+    .testi-card:nth-child(2):hover { transform: rotate(-0.5deg) translateY(-4px); }
+    .testi-card:nth-child(3) { transform: rotate(-0.8deg); }
+
+    .testi-stars {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 1rem;
+    }
+    .star { color: var(--y); font-size: 1.1rem; -webkit-text-stroke: 1px #c0a000; }
+
+    .testi-quote {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: #333;
+      margin-bottom: 1.5rem;
+      quotes: "\201C" "\201D";
+    }
+    .testi-quote::before { content: open-quote; font-size: 2rem; color: var(--y); line-height: 0; vertical-align: -0.5rem; margin-right: 0.2rem; }
+
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .testi-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--k);
+    }
+    .testi-name { font-weight: 800; font-size: 0.9rem; }
+    .testi-loc { font-size: 0.8rem; color: #888; }
+
+    /* color-coded top border */
+    .testi-card:nth-child(1) { border-top: 6px solid var(--y); }
+    .testi-card:nth-child(2) { border-top: 6px solid var(--b); }
+    .testi-card:nth-child(3) { border-top: 6px solid var(--r); }
+
+    @media (max-width: 900px) { .testi-grid { grid-template-columns: 1fr; } }
+
+    /* ── CTA ── */
+    .cta-section {
+      background: var(--r);
+      color: var(--w);
+      border-bottom: 4px solid var(--k);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 3rem;
+      padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem);
+    }
+
+    .cta-text h2 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin-bottom: 1rem;
+    }
+    .cta-text p { font-size: 1.1rem; opacity: 0.85; max-width: 40ch; }
+
+    .cta-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 220px;
+    }
+
+    .btn-cta-white {
+      background: var(--w);
+      color: var(--r);
+      padding: 1.1rem 2.5rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 2px solid var(--k);
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-cta-white:hover { background: var(--y); color: var(--k); transform: translateY(-2px); }
+
+    .btn-cta-outline {
+      background: transparent;
+      color: var(--w);
+      padding: 1.1rem 2.5rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      border: 2px solid rgba(255,255,255,0.7);
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-cta-outline:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+
+    @media (max-width: 768px) {
+      .cta-section { grid-template-columns: 1fr; }
+      .cta-actions { flex-direction: row; flex-wrap: wrap; }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--k);
+      color: var(--w);
+      padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 6vw, 5rem) 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      padding-bottom: 3rem;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .footer-brand .logo {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--y);
+      margin-bottom: 1rem;
+    }
+    .footer-brand p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      opacity: 0.6;
+      max-width: 26ch;
+      margin-bottom: 1.5rem;
+    }
+
+    .social-links { display: flex; gap: 0.8rem; }
+    .social-link {
+      width: 38px; height: 38px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+    }
+    .social-link:hover { border-color: var(--y); background: var(--y); color: var(--k); }
+
+    .footer-col h4 {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 1.2rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-links a {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .footer-links a:hover { opacity: 1; color: var(--y); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-bottom p { font-size: 0.8rem; opacity: 0.4; }
+    .footer-mark {
+      background: var(--y);
+      color: var(--k);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .footer-brand { grid-column: 1 / -1; }
+    }
+    @media (max-width: 500px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.4); opacity: 0.7; }
+    }
+    @keyframes count-up {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ── RESPONSIVE MISC ── */
+    @media (max-width: 768px) {
+      .hero-display { font-size: clamp(3.5rem, 18vw, 7rem); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">
+    <span class="dot"></span>
+    HomeDry
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">บริการ</a></li>
+    <li><a href="#process">ขั้นตอน</a></li>
+    <li><a href="#pricing">ราคา</a></li>
+    <li><a href="#reviews">รีวิว</a></li>
+  </ul>
+  <a href="tel:0812345678" class="nav-cta">โทรหาเรา</a>
+</nav>
+
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <!-- floating shapes -->
+  <div class="shape-circle sh-1"></div>
+  <div class="shape-dot sh-2"></div>
+  <div class="shape-dot sh-3"></div>
+  <div class="shape-dot sh-4"></div>
+
+  <div class="hero-text reveal">
+    <div class="hero-eyebrow">
+      <span>✦</span> บริการซักอบรีด #1
+    </div>
+    <h1 class="hero-display">
+      <span class="line-1">HOME</span>
+      <span class="line-2">DRY.</span>
+    </h1>
+    <p class="hero-sub">
+      สะอาด <em>สดใส</em> ส่งถึงบ้าน —<br>
+      ให้เราดูแลผ้าของคุณ
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">เริ่มต้นใช้งาน</a>
+      <a href="#process" class="btn-secondary">ดูวิธีการ →</a>
+    </div>
+  </div>
+
+  <div class="hero-visual reveal" style="transition-delay:0.15s">
+    <div class="hero-img-frame">
+      <img
+        src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=600&h=700&fit=crop&crop=center"
+        alt="ผ้าสะอาดสดใส"
+        loading="eager"
+      />
+    </div>
+    <div class="hero-badge">
+      <span class="big">48h</span>
+      รับ-ส่งถึงบ้าน
+    </div>
+    <div class="hero-star">
+      ⭐<br>4.9<br>คะแนน
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="hero-ticker-row">
+    <div class="ticker-track">
+      <span>ซักผ้า</span><span class="sep">✦</span>
+      <span>อบแห้ง</span><span class="sep">✦</span>
+      <span>รีดผ้า</span><span class="sep">✦</span>
+      <span>ส่งถึงบ้าน</span><span class="sep">✦</span>
+      <span>ซักแห้ง</span><span class="sep">✦</span>
+      <span>ผ้านุ่มหอม</span><span class="sep">✦</span>
+      <span>FREE PICKUP</span><span class="sep">✦</span>
+      <span>ซักผ้า</span><span class="sep">✦</span>
+      <span>อบแห้ง</span><span class="sep">✦</span>
+      <span>รีดผ้า</span><span class="sep">✦</span>
+      <span>ส่งถึงบ้าน</span><span class="sep">✦</span>
+      <span>ซักแห้ง</span><span class="sep">✦</span>
+      <span>ผ้านุ่มหอม</span><span class="sep">✦</span>
+      <span>FREE PICKUP</span><span class="sep">✦</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── TRUST STRIP ── -->
+<div class="trust-strip">
+  <div class="trust-item reveal">
+    <div class="trust-num" data-target="12000">12,000+</div>
+    <div class="trust-label">ลูกค้าที่ไว้วางใจ</div>
+  </div>
+  <div class="trust-item reveal" style="transition-delay:0.1s">
+    <div class="trust-num">48h</div>
+    <div class="trust-label">รับ-คืนภายใน</div>
+  </div>
+  <div class="trust-item reveal" style="transition-delay:0.2s">
+    <div class="trust-num">99%</div>
+    <div class="trust-label">ลูกค้าพึงพอใจ</div>
+  </div>
+  <div class="trust-item reveal" style="transition-delay:0.3s">
+    <div class="trust-num">0฿</div>
+    <div class="trust-label">ค่าจัดส่งขั้นต่ำ</div>
+  </div>
+</div>
+
+
+<!-- ── SERVICES ── -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-label" style="color:var(--b)">บริการของเรา</div>
+      <h2>ทำให้ผ้า<br><span>ใหม่ทุกครั้ง</span></h2>
+    </div>
+    <p>ครบวงจรตั้งแต่ซักจนรีด ผ้าคืนสภาพสดใสเหมือนใหม่ ทุกครั้งที่ใช้บริการ HomeDry</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card card-1 reveal reveal-left">
+      <img
+        class="service-card-img"
+        src="https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=600&h=400&fit=crop"
+        alt="ซักและอบผ้า"
+        loading="lazy"
+      />
+      <div class="service-card-body">
+        <div class="service-icon">🫧</div>
+        <div class="service-card-title">ซัก & อบแห้ง</div>
+        <p class="service-card-desc">ซักด้วยน้ำยาพรีเมียม อบแห้งสะอาด ไม่มีกลิ่นอับ ผ้านุ่มหอมทุกชิ้น</p>
+        <div class="service-price">เริ่มต้น <strong>59฿</strong> / กก.</div>
+      </div>
+    </div>
+
+    <div class="service-card card-2 reveal" style="transition-delay:0.1s">
+      <img
+        class="service-card-img"
+        src="https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=600&h=400&fit=crop"
+        alt="รีดผ้า"
+        loading="lazy"
+      />
+      <div class="service-card-body">
+        <div class="service-icon">👔</div>
+        <div class="service-card-title">รีดผ้า</div>
+        <p class="service-card-desc">รีดเรียบทุกจีบ เสื้อผ้าสวยงาม พร้อมแขวนหรือพับส่งถึงมือคุณ</p>
+        <div class="service-price">เริ่มต้น <strong>30฿</strong> / ชิ้น</div>
+      </div>
+    </div>
+
+    <div class="service-card card-3 reveal reveal-right" style="transition-delay:0.2s">
+      <img
+        class="service-card-img"
+        src="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?w=600&h=400&fit=crop"
+        alt="ซักแห้ง"
+        loading="lazy"
+      />
+      <div class="service-card-body">
+        <div class="service-icon">✨</div>
+        <div class="service-card-title">ซักแห้ง</div>
+        <p class="service-card-desc">สำหรับผ้าพิเศษ สูท ชุดราตรี หรือผ้าบอบบาง ด้วยสารเคมีคุณภาพสูง</p>
+        <div class="service-price">เริ่มต้น <strong>120฿</strong> / ชิ้น</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── PROCESS ── -->
+<section class="process" id="process">
+  <div class="process-header">
+    <div class="section-label">วิธีการใช้งาน</div>
+    <h2>ง่าย <em>แค่ 4 ขั้นตอน</em></h2>
+  </div>
+
+  <div class="process-steps">
+    <div class="step reveal reveal-left">
+      <div class="step-num">01</div>
+      <span class="step-emoji">📱</span>
+      <div class="step-title">แจ้งงาน</div>
+      <p class="step-desc">สั่งผ่านแอป LINE หรือโทรหาเรา บอกที่อยู่และเวลาที่สะดวก</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.1s">
+      <div class="step-num">02</div>
+      <span class="step-emoji">🏍️</span>
+      <div class="step-title">เราไปรับ</div>
+      <p class="step-desc">ทีมงานไปรับผ้าถึงหน้าประตูตามนัด ไม่ต้องออกจากบ้าน</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.2s">
+      <div class="step-num">03</div>
+      <span class="step-emoji">🧼</span>
+      <div class="step-title">ซักอบรีด</div>
+      <p class="step-desc">ดูแลผ้าทุกชิ้นอย่างพิถีพิถัน คัดแยกสี ตรวจสอบก่อนส่งคืน</p>
+    </div>
+    <div class="step reveal reveal-right" style="transition-delay:0.3s">
+      <div class="step-num">04</div>
+      <span class="step-emoji">📦</span>
+      <div class="step-title">ส่งคืน</div>
+      <p class="step-desc">ส่งผ้าสะอาดหอม ห่อสวยงาม ถึงบ้านคุณภายใน 48 ชั่วโมง</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── FEATURES SPLIT ── -->
+<div class="features">
+  <div class="features-img-side reveal reveal-left">
+    <img
+      src="https://images.unsplash.com/photo-1591243315780-978fd00ff9db?w=700&h=800&fit=crop&crop=center"
+      alt="ผ้าสะอาดหอม"
+      loading="lazy"
+    />
+    <div class="features-img-overlay">
+      <div class="features-img-tag">สะอาด. หอม. ปลอดภัย.</div>
+    </div>
+  </div>
+
+  <div class="features-content reveal reveal-right">
+    <div class="section-label" style="color:var(--r)">ทำไมต้อง HomeDry</div>
+    <h2>มาตรฐาน<br><span>ระดับพรีเมียม</span><br>ราคาที่ใช่</h2>
+    <ul class="feature-list">
+      <li class="feature-item">
+        <div class="feature-icon">🌿</div>
+        <div class="feature-text">
+          <strong>น้ำยาปลอดภัย ปราศจากสารพิษ</strong>
+          <span>ได้รับมาตรฐาน อย. และเป็นมิตรกับผิวแพ้ง่าย</span>
+        </div>
+      </li>
+      <li class="feature-item">
+        <div class="feature-icon">📸</div>
+        <div class="feature-text">
+          <strong>แจ้งสถานะ Real-time</strong>
+          <span>ติดตามผ้าของคุณได้ทุกขั้นตอนผ่าน LINE Notify</span>
+        </div>
+      </li>
+      <li class="feature-item">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-text">
+          <strong>ประกันความเสียหาย</strong>
+          <span>มั่นใจทุกชิ้น หากสูญหายหรือเสียหายเราคืนเงิน 100%</span>
+        </div>
+      </li>
+      <li class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-text">
+          <strong>บริการด่วน Express 24h</strong>
+          <span>ต้องการผ้าคืนด่วน? บริการ Express รับ-ส่งภายใน 24 ชั่วโมง</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ── PRICING ── -->
+<section class="pricing" id="pricing">
+  <div class="section-label" style="color:var(--b)">แพ็กเกจราคา</div>
+  <h2>เลือกแพ็กเกจ<br><span>ที่เหมาะกับคุณ</span></h2>
+
+  <div class="pricing-grid">
+    <!-- Basic -->
+    <div class="price-card reveal reveal-left">
+      <div class="price-tier">Basic</div>
+      <div class="price-amount">59<small style="font-size:1.5rem">฿</small></div>
+      <div class="price-unit">ต่อกิโลกรัม</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>ซัก & อบแห้ง</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>แจ้งสถานะผ่าน LINE</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>รับ-ส่งภายใน 48h</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk" style="background:#ddd">–</div>
+          <span style="opacity:0.4">รีดผ้า</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk" style="background:#ddd">–</div>
+          <span style="opacity:0.4">ซักแห้ง</span>
+        </li>
+      </ul>
+      <a href="#" class="price-btn price-btn-light">เลือกแพ็กเกจนี้</a>
+    </div>
+
+    <!-- Premium (featured) -->
+    <div class="price-card featured reveal" style="transition-delay:0.1s">
+      <div class="price-badge">ยอดนิยม ✦</div>
+      <div class="price-tier">Premium</div>
+      <div class="price-amount">99<small style="font-size:1.5rem">฿</small></div>
+      <div class="price-unit">ต่อกิโลกรัม</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>ซัก & อบแห้ง</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>แจ้งสถานะผ่าน LINE</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>รับ-ส่งภายใน 48h</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>รีดผ้าทุกชิ้น</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk" style="background:#ddd">–</div>
+          <span style="opacity:0.5">ซักแห้ง</span>
+        </li>
+      </ul>
+      <a href="#" class="price-btn price-btn-dark">เลือกแพ็กเกจนี้</a>
+    </div>
+
+    <!-- Pro -->
+    <div class="price-card reveal reveal-right" style="transition-delay:0.2s">
+      <div class="price-tier">Pro / Business</div>
+      <div class="price-amount">149<small style="font-size:1.5rem">฿</small></div>
+      <div class="price-unit">ต่อกิโลกรัม</div>
+      <hr class="price-divider">
+      <ul class="price-features">
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>ซัก & อบแห้ง</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>แจ้งสถานะ Real-time</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>Express 24h</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>รีดผ้าและแขวนหน้า</span>
+        </li>
+        <li class="price-feature">
+          <div class="chk">✓</div>
+          <span>ซักแห้ง + ประกัน</span>
+        </li>
+      </ul>
+      <a href="#" class="price-btn price-btn-light">เลือกแพ็กเกจนี้</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testimonials" id="reviews">
+  <div class="testi-header">
+    <div>
+      <div class="section-label" style="color:var(--r)">รีวิวจากลูกค้า</div>
+      <h2>เสียงจาก<br><em>ลูกค้าจริง</em></h2>
+    </div>
+  </div>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal reveal-left">
+      <div class="testi-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testi-quote">ประทับใจมากเลยค่ะ ผ้าหอมสะอาดมาก ส่งตรงเวลา ทีมงานสุภาพมาก จะใช้บริการประจำแน่นอน!</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://picsum.photos/seed/thaigirl1/100/100" alt="" loading="lazy">
+        <div>
+          <div class="testi-name">คุณนภา ว.</div>
+          <div class="testi-loc">ลาดพร้าว, กรุงเทพฯ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal" style="transition-delay:0.1s">
+      <div class="testi-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testi-quote">ใช้บริการ Express สำหรับชุดงานแต่งงาน ผ้ารีดเรียบมาก สวยกว่าที่คิดเยอะ แถมส่งเร็วด้วย ขอบคุณครับ</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://picsum.photos/seed/thaiguy2/100/100" alt="" loading="lazy">
+        <div>
+          <div class="testi-name">คุณธนา ป.</div>
+          <div class="testi-loc">บางนา, กรุงเทพฯ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal reveal-right" style="transition-delay:0.2s">
+      <div class="testi-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+      <p class="testi-quote">เป็น working mom ไม่มีเวลาซักผ้าเลย HomeDry ช่วยได้มากมาย ราคาคุ้มค่า บริการดีเยี่ยม แนะนำเลย!</p>
+      <div class="testi-author">
+        <img class="testi-avatar" src="https://picsum.photos/seed/thaigirl3/100/100" alt="" loading="lazy">
+        <div>
+          <div class="testi-name">คุณสุภา ร.</div>
+          <div class="testi-loc">จตุจักร, กรุงเทพฯ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── CTA ── -->
+<div class="cta-section reveal">
+  <div class="cta-text">
+    <h2>พร้อมให้ผ้า<br>ของคุณ<br>สะอาดแล้ว?</h2>
+    <p>สั่งครั้งแรกลด 20% ใช้โค้ด <strong>HOMEDRY20</strong> — บริการรับของฟรีทุกออเดอร์</p>
+  </div>
+  <div class="cta-actions">
+    <a href="https://line.me/ti/p/homedry" class="btn-cta-white">สั่งผ่าน LINE</a>
+    <a href="tel:0812345678" class="btn-cta-outline">📞 081-234-5678</a>
+  </div>
+</div>
+
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">HomeDry.</div>
+      <p>บริการซักอบรีดครบวงจร สะอาด สดใส ส่งถึงบ้าน เพราะเราเข้าใจว่าเวลาของคุณมีค่า</p>
+      <div class="social-links">
+        <div class="social-link" title="LINE">L</div>
+        <div class="social-link" title="Facebook">f</div>
+        <div class="social-link" title="Instagram">ig</div>
+        <div class="social-link" title="TikTok">tt</div>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>บริการ</h4>
+      <ul class="footer-links">
+        <li><a href="#">ซัก & อบแห้ง</a></li>
+        <li><a href="#">รีดผ้า</a></li>
+        <li><a href="#">ซักแห้ง</a></li>
+        <li><a href="#">บริการ Express</a></li>
+        <li><a href="#">สำหรับธุรกิจ</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>บริษัท</h4>
+      <ul class="footer-links">
+        <li><a href="#">เกี่ยวกับเรา</a></li>
+        <li><a href="#">ทีมงาน</a></li>
+        <li><a href="#">ข่าวสาร</a></li>
+        <li><a href="#">ร่วมงานกับเรา</a></li>
+        <li><a href="#">ติดต่อ</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>ช่วยเหลือ</h4>
+      <ul class="footer-links">
+        <li><a href="#">คำถามที่พบบ่อย</a></li>
+        <li><a href="#">ติดตามออเดอร์</a></li>
+        <li><a href="#">นโยบายการคืนเงิน</a></li>
+        <li><a href="#">เงื่อนไขบริการ</a></li>
+        <li><a href="#">ความเป็นส่วนตัว</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© 2026 HomeDry. สงวนสิทธิ์ทุกประการ.</p>
+    <div class="footer-mark">สะอาด สดใส ส่งถึงบ้าน ✦</div>
+  </div>
+</footer>
+
+
+<script>
+  /* ── Scroll reveal ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ── Nav background on scroll ── */
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.boxShadow = '0 4px 24px rgba(0,0,0,0.12)';
+    } else {
+      nav.style.boxShadow = 'none';
+    }
+  }, { passive: true });
+
+  /* ── Stagger children of process steps ── */
+  document.querySelectorAll('.step').forEach((step, i) => {
+    step.style.transitionDelay = (i * 0.1) + 's';
+  });
+
+  /* ── Hover tilt on testi cards ── */
+  document.querySelectorAll('.testi-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotate(${x * 3}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  /* ── Smooth anchor scroll ── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
